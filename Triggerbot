@@ -1,0 +1,113 @@
+```lua
+-- // Services // --
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local InputService = game:GetService("UserInputService")
+
+-- // Variables // --
+local LocalPlayer = Players.LocalPlayer
+local LocalCharacter = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local LocalHumanoid = LocalCharacter:WaitForChild("Humanoid")
+local LocalHumanoidRootPart = LocalCharacter:WaitForChild("HumanoidRootPart")
+
+local weaponRange = 50 -- Adjust this for the triggerbot's range
+local activationKey = Enum.KeyCode.E -- Change this to your desired activation key (on mobile, this will likely need modification/implementation through a GUI)
+local enabled = false
+
+-- // GUI (Mobile Activation Button) // --
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TriggerbotGUI"
+screenGui.Parent = LocalPlayer.PlayerGui
+
+local triggerButton = Instance.new("TextButton")
+triggerButton.Name = "TriggerButton"
+triggerButton.Size = UDim2.new(0, 100, 0, 30) -- Adjust size as needed
+triggerButton.Position = UDim2.new(0.8, 0, 0.8, 0) -- Adjust position as needed
+triggerButton.Text = "Triggerbot: OFF"
+triggerButton.BackgroundColor3 = Color3.new(1, 0, 0) -- Red = OFF
+triggerButton.TextColor3 = Color3.new(1, 1, 1) -- White Text
+triggerButton.Font = Enum.Font.SourceSansBold
+triggerButton.TextScaled = true
+triggerButton.TextXAlignment = Enum.TextXAlignment.Center
+triggerButton.Parent = screenGui
+
+-- // Functions // --
+
+local function isAlive(character)
+	if character and character:FindFirstChild("Humanoid") and character.Humanoid.Health > 0 then
+		return true
+	else
+		return false
+	end
+end
+
+local function getClosestPlayer()
+	local closestPlayer = nil
+	local closestDistance = weaponRange
+
+	for i, player in pairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer then
+			local character = player.Character
+			if character and isAlive(character) then
+				local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+				if humanoidRootPart then
+					local distance = (LocalHumanoidRootPart.Position - humanoidRootPart.Position).Magnitude
+					if distance <= closestDistance then
+						closestDistance = distance
+						closestPlayer = player
+					end
+				end
+			end
+		end
+	end
+	return closestPlayer
+end
+
+local function trigger()
+    local targetPlayer = getClosestPlayer()
+    if targetPlayer then
+        -- // Simulate Mouse Click (Replace with actual weapon firing mechanism) // --
+        -- // This is where you'd integrate with the game's weapon system. // --
+		-- // Example:  If the game uses a RemoteEvent to fire, call it here. // --
+		-- // Assuming a RemoteEvent named "FireWeapon" exists: // --
+		-- game:GetService("ReplicatedStorage").FireWeapon:FireServer(targetPlayer.Character.Humanoid)
+		-- // Alternatively, if the game uses a Tool, activate it: // --
+		-- if LocalPlayer.Character:FindFirstChildOfClass("Tool") then
+		-- 	LocalPlayer.Character:FindFirstChildOfClass("Tool"):Activate()
+		-- end
+
+		print("Triggered on: " .. targetPlayer.Name) -- Debug message
+
+		-- // IMPORTANT:  The above examples are placeholders.  You MUST // --
+		-- // adapt this code to the specific weapon firing mechanics of // --
+		-- // the game you are playing.  Without knowing the game's code, // --
+		-- // I cannot provide a working fire function.                 // --
+
+		-- // Delay to prevent instant firing (adjust as needed) // --
+		task.wait(0.1)
+    end
+end
+
+-- // Toggle Function (Mobile) // --
+local function toggleTriggerbot()
+	enabled = not enabled
+	if enabled then
+		triggerButton.Text = "Triggerbot: ON"
+		triggerButton.BackgroundColor3 = Color3.new(0, 1, 0) -- Green = ON
+	else
+		triggerButton.Text = "Triggerbot: OFF"
+		triggerButton.BackgroundColor3 = Color3.new(1, 0, 0) -- Red = OFF
+	end
+end
+
+-- // Button Click Event // --
+triggerButton.MouseButton1Click:Connect(toggleTriggerbot)
+
+
+-- // Main Loop // --
+RunService.RenderStepped:Connect(function()
+    if enabled then
+        trigger()
+    end
+end)
+```
